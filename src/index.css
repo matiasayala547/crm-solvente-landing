@@ -1,0 +1,384 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "Space Grotesk", monospace;
+
+  --color-obsidian-950: #050507;
+  --color-obsidian-900: #09090C;
+  --color-obsidian-850: #0F1015;
+  --color-obsidian-800: #16171E;
+  --color-obsidian-700: #22242E;
+
+  --color-bronze-100: #F7E7D4;
+  --color-bronze-200: #ECCBA5;
+  --color-bronze-300: #DFAC73;
+  --color-bronze-400: #C9935B;
+  --color-bronze-500: #B07A43;
+  --color-bronze-600: #8C5E32;
+  --color-bronze-700: #654221;
+  --color-bronze-800: #3E2712;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-delayed: float 6s ease-in-out 3s infinite;
+  --animate-shimmer: shimmer 3s linear infinite;
+  --animate-pulse-slow: pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+}
+
+:root {
+  --bronze-primary: #C9935B;
+  --bronze-light: #ECCBA5;
+  --bronze-dark: #8C5E32;
+  --obsidian-bg: #070709;
+}
+
+body {
+  background-color: var(--obsidian-bg);
+  color: #F4F4F6;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+}
+
+body ::selection {
+  background-color: rgba(201, 147, 91, 0.3);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070709;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #8C5E32, #C9935B, #8C5E32);
+  border-radius: 9999px;
+}
+
+/* Textura sutil de grano metálico */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Texto metálico en bronce cepillado */
+.text-bronze-metallic {
+  background: linear-gradient(135deg, #F7E7D4 0%, #C9935B 42%, #8C5E32 68%, #ECCBA5 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% auto;
+}
+
+/* Botón principal en bronce metálico */
+.btn-bronze-premium {
+  background: linear-gradient(135deg, #DFAC73 0%, #B07A43 50%, #8C5E32 100%);
+  box-shadow: 0 10px 30px -8px rgba(201, 147, 91, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-bronze-premium:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -8px rgba(201, 147, 91, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  filter: brightness(1.06);
+}
+
+/* Tarjetas con efecto Spotlight interactivo y Glassmorphism oscuro */
+.spotlight-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(22, 23, 30, 0.72) 0%, rgba(10, 10, 14, 0.92) 100%);
+  border: 1px solid rgba(201, 147, 91, 0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(201, 147, 91, 0.14),
+    transparent 40%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card:hover {
+  border-color: rgba(201, 147, 91, 0.42);
+}
+
+/* Tarjeta destacada Plan Pro */
+.pro-card-glow {
+  overflow: visible;
+  background: linear-gradient(165deg, rgba(34, 25, 17, 0.85) 0%, rgba(12, 12, 16, 0.96) 100%);
+  border: 1.5px solid rgba(201, 147, 91, 0.65);
+  box-shadow: 0 25px 65px -15px rgba(201, 147, 91, 0.22);
+}
+
+/* Efecto 3D Perspective Container */
+.perspective-container {
+  perspective: 1400px;
+}
+
+.tilt-element {
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+}
+
+/* Animación de entrada al hacer scroll */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Etiqueta Shimmer */
+.badge-shimmer {
+  background: linear-gradient(90deg, rgba(201, 147, 91, 0.12) 0%, rgba(236, 203, 165, 0.3) 50%, rgba(201, 147, 91, 0.12) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 3.5s infinite linear;
+}
+
+/* Franjas Divisoras 3D Arquitectónicas SOLVENTE (Full-Bleed) */
+.band-3d-wrapper {
+  perspective: 1400px;
+}
+
+.band-3d-plaque {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(170deg, #151519 0%, #0E0E10 50%, #08080A 100%);
+  border-top: 1px solid rgba(212, 175, 55, 0.42);
+  border-bottom: 1px solid rgba(198, 139, 89, 0.34);
+  box-shadow:
+    0 26px 60px -12px rgba(0, 0, 0, 0.94),
+    0 -18px 42px -12px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(243, 229, 171, 0.28),
+    inset 0 -1px 0 rgba(198, 139, 89, 0.24);
+  transform-style: preserve-3d;
+  transition: border-color 0.35s ease, box-shadow 0.4s ease, background 0.4s ease;
+}
+
+.band-3d-plaque:hover {
+  border-top-color: rgba(243, 229, 171, 0.68);
+  border-bottom-color: rgba(212, 175, 55, 0.55);
+  box-shadow:
+    0 32px 70px -12px rgba(0, 0, 0, 0.96),
+    0 -20px 46px -12px rgba(0, 0, 0, 0.88),
+    0 0 48px -14px rgba(212, 175, 55, 0.22),
+    inset 0 1px 0 rgba(243, 229, 171, 0.48),
+    inset 0 -1px 0 rgba(212, 175, 55, 0.38);
+}
+
+.band-diagonal-sheen {
+  background: linear-gradient(
+    118deg,
+    transparent 0%,
+    transparent 34%,
+    rgba(212, 175, 55, 0.04) 44%,
+    rgba(243, 229, 171, 0.08) 50%,
+    rgba(198, 139, 89, 0.035) 56%,
+    transparent 66%,
+    transparent 100%
+  );
+}
+
+.text-gold-metallic {
+  background: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 52%, #C68B59 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+}
+
+.band-3d-stage {
+  perspective: 1000px;
+}
+
+.band-cylinder-item {
+  transition:
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
+  backface-visibility: hidden;
+  transform-origin: center center -22px;
+}
+
+.band-cylinder-active {
+  opacity: 1;
+  transform: rotateX(0deg) translateY(0px);
+  pointer-events: auto;
+}
+
+.band-cylinder-prev {
+  opacity: 0;
+  transform: rotateX(62deg) translateY(-18px);
+  pointer-events: none;
+}
+
+.band-cylinder-next {
+  opacity: 0;
+  transform: rotateX(-62deg) translateY(18px);
+  pointer-events: none;
+}
+
+@keyframes bandNodePulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(198, 139, 89, 0.35), inset 0 1px 1px rgba(255, 240, 220, 0.55);
+    transform: rotate(45deg) scale(1);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(212, 175, 55, 0.72), inset 0 1px 2px rgba(255, 245, 230, 0.85);
+    transform: rotate(45deg) scale(1.08);
+  }
+}
+
+.band-node-3d {
+  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 45%, #8C5E32 100%);
+  border: 1px solid rgba(243, 229, 171, 0.65);
+  animation: bandNodePulse 3.2s ease-in-out infinite;
+}
+
+/* Botones Flotantes 3D Cinéticos */
+.fab-3d-stage {
+  perspective: 900px;
+}
+
+@keyframes fabFloat3D {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0px) rotateX(0deg) rotateY(0deg);
+  }
+  25% {
+    transform: translate3d(0, -5px, 6px) rotateX(4deg) rotateY(-4deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 10px) rotateX(0deg) rotateY(3deg);
+  }
+  75% {
+    transform: translate3d(0, -4px, 5px) rotateX(-3deg) rotateY(4deg);
+  }
+}
+
+@keyframes fabLogoOrbit3D {
+  0%, 100% {
+    transform: perspective(400px) rotateY(-12deg) rotateX(6deg) translateZ(4px);
+  }
+  50% {
+    transform: perspective(400px) rotateY(14deg) rotateX(-6deg) translateZ(10px) scale(1.05);
+  }
+}
+
+@keyframes fabSheenSweep {
+  0%, 58% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  66% {
+    opacity: 0.75;
+  }
+  84% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.fab-float-1 {
+  transform-style: preserve-3d;
+  animation: fabFloat3D 5.2s ease-in-out infinite;
+}
+
+.fab-float-2 {
+  transform-style: preserve-3d;
+  animation: fabFloat3D 5.2s ease-in-out -2.6s infinite;
+}
+
+.fab-float-1:hover,
+.fab-float-2:hover {
+  animation-play-state: paused;
+}
+
+.fab-logo-3d {
+  transform-style: preserve-3d;
+  animation: fabLogoOrbit3D 4.2s ease-in-out infinite;
+}
+
+.fab-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: fabSheenSweep 4.6s ease-in-out infinite;
+}
+
+.fab-flip-stage {
+  perspective: 500px;
+}
+
+.fab-flip-item {
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+  backface-visibility: hidden;
+  transform-origin: center center -10px;
+}
+
+.fab-flip-active {
+  opacity: 1;
+  transform: rotateX(0deg) translateY(0px);
+}
+
+.fab-flip-hidden {
+  opacity: 0;
+  transform: rotateX(-75deg) translateY(10px);
+  pointer-events: none;
+}

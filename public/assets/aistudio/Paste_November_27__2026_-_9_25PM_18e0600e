@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLVENTE CRM | Inteligencia Comercial & Automatización de Élite</title>
+    
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js para el motor 3D interactivo -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Space Grotesk', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#050507',
+                            900: '#09090C',
+                            850: '#0F1015',
+                            800: '#16171E',
+                            700: '#22242E',
+                        },
+                        bronze: {
+                            100: '#F7E7D4',
+                            200: '#ECCBA5',
+                            300: '#DFAC73',
+                            400: '#C9935B',
+                            500: '#B07A43',
+                            600: '#8C5E32',
+                            700: '#654221',
+                            800: '#3E2712',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'shimmer': 'shimmer 3s linear infinite',
+                        'pulse-slow': 'pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-14px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '200% 0' },
+                            '100%': { backgroundPosition: '-200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base y scrollbar de lujo */
+        :root {
+            --bronze-primary: #C9935B;
+            --bronze-light: #ECCBA5;
+            --bronze-dark: #8C5E32;
+            --obsidian-bg: #070709;
+        }
+
+        body {
+            background-color: var(--obsidian-bg);
+            color: #F4F4F6;
+            overflow-x: hidden;
+            selection-background-color: rgba(201, 147, 91, 0.3);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070709;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #8C5E32, #C9935B, #8C5E32);
+            border-radius: 9999px;
+        }
+
+        /* Textura sutil de grano metálico */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.032;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Texto metálico en bronce cepillado */
+        .text-bronze-metallic {
+            background: linear-gradient(135deg, #F7E7D4 0%, #C9935B 42%, #8C5E32 68%, #ECCBA5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+        }
+
+        /* Botón principal en bronce metálico */
+        .btn-bronze-premium {
+            background: linear-gradient(135deg, #DFAC73 0%, #B07A43 50%, #8C5E32 100%);
+            box-shadow: 0 10px 30px -8px rgba(201, 147, 91, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .btn-bronze-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 40px -8px rgba(201, 147, 91, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+            filter: brightness(1.06);
+        }
+
+        /* Tarjetas con efecto Spotlight interactivo y Glassmorphism oscuro */
+        .spotlight-card {
+            position: relative;
+            background: linear-gradient(160deg, rgba(22, 23, 30, 0.72) 0%, rgba(10, 10, 14, 0.92) 100%);
+            border: 1px solid rgba(201, 147, 91, 0.16);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+
+        .spotlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(201, 147, 91, 0.14),
+                transparent 40%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+
+        .spotlight-card:hover {
+            border-color: rgba(201, 147, 91, 0.42);
+        }
+
+        /* Tarjeta destacada Plan Pro */
+        .pro-card-glow {
+            background: linear-gradient(165deg, rgba(34, 25, 17, 0.85) 0%, rgba(12, 12, 16, 0.96) 100%);
+            border: 1.5px solid rgba(201, 147, 91, 0.65);
+            box-shadow: 0 25px 65px -15px rgba(201, 147, 91, 0.22);
+        }
+
+        /* Efecto 3D Perspective Container */
+        .perspective-container {
+            perspective: 1400px;
+        }
+        .tilt-element {
+            transform-style: preserve-3d;
+            transition: transform 0.18s ease-out;
+        }
+
+        /* Animación de entrada al hacer scroll */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-up.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Canvas 3D Hero */
+        #hero-3d-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* Etiqueta Shimmer */
+        .badge-shimmer {
+            background: linear-gradient(90deg, rgba(201, 147, 91, 0.12) 0%, rgba(236, 203, 165, 0.3) 50%, rgba(201, 147, 91, 0.12) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 3.5s infinite linear;
+        }
+    </style>
+</head>
+<body class="antialiased selection:text-bronze-200">
+    <!-- Textura sutil de grano metálico -->
+    <div class="noise-overlay"></div>
+
+    <!-- =====================================================================
+         NAVBAR FLOTANTE DE LUJO
+    ====================================================================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+            <nav class="flex items-center justify-between px-5 py-3.5 rounded-2xl bg-obsidian-900/75 backdrop-blur-xl border border-bronze-400/20 shadow-[0_10px_40px_rgba(0,0,0,0.65)]">
+                <!-- Logo SOLVENTE (Emblema SVG fiel al diseño geométrico 3D bronce & negro) -->
+                <a href="#" class="flex items-center gap-3.5 group">
+                    <div class="relative w-10 h-10 flex items-center justify-center">
+                        <div class="absolute inset-0 bg-bronze-400/20 rounded-xl blur-md group-hover:bg-bronze-400/35 transition-all"></div>
+                        <svg viewBox="0 0 120 120" class="w-10 h-10 relative z-10 drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="bronzeGradTop" x1="15" y1="10" x2="105" y2="75" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#F5D3A8"/>
+                                    <stop offset="45%" stop-color="#C9935B"/>
+                                    <stop offset="100%" stop-color="#7A4F26"/>
+                                </linearGradient>
+                                <linearGradient id="bronzeGradBottom" x1="15" y1="65" x2="85" y2="112" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#9A6838"/>
+                                    <stop offset="50%" stop-color="#DFAC73"/>
+                                    <stop offset="100%" stop-color="#69421E"/>
+                                </linearGradient>
+                                <linearGradient id="obsidianSegment" x1="40" y1="35" x2="105" y2="95" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#2A2B33"/>
+                                    <stop offset="55%" stop-color="#111216"/>
+                                    <stop offset="100%" stop-color="#050507"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Cinta superior hexagonal bronce cepillado -->
+                            <path d="M96 31L60 11L24 31V63L60 83L82 70.5V53L60 65.5L39 54V39.5L60 27.5L96 47.5V31Z" fill="url(#bronzeGradTop)" stroke="#F7E7D4" stroke-opacity="0.35" stroke-width="1"/>
+                            <!-- Cinta inferior entrelazada (bronce + negro mate) -->
+                            <path d="M24 89L60 109L96 89V57L60 37L38 49.5V67L60 54.5L81 66V80.5L60 92.5L24 72.5V89Z" fill="url(#bronzeGradBottom)" stroke="#F7E7D4" stroke-opacity="0.28" stroke-width="1"/>
+                            <!-- Segmento oscuro metálico derecho que replica el contraste del isotipo -->
+                            <path d="M60 37L96 57V89L64 106.8L60 92.5L81 80.5V66L60 54.5V37Z" fill="url(#obsidianSegment)" stroke="#C9935B" stroke-opacity="0.35" stroke-width="0.9"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-display font-extrabold text-xl tracking-[0.18em] text-white leading-none">SOLVENTE</span>
+                        <span class="text-[10px] font-mono uppercase tracking-[0.28em] text-bronze-400 mt-1">CRM &bull; Élite Comercial</span>
+                    </div>
+                </a>
+
+                <!-- Enlaces de navegación Desktop -->
+                <div class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-300">
+                    <a href="#arquitectura" class="hover:text-bronze-300 transition-colors">Arquitectura</a>
+                    <a href="#simulador" class="hover:text-bronze-300 transition-colors">Simulador en Vivo</a>
+                    <a href="#planes" class="hover:text-bronze-300 transition-colors flex items-center gap-1.5">
+                        Planes
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-bronze-400/20 text-bronze-300 border border-bronze-400/30">2 Meses Gratis</span>
+                    </a>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openLeadModal('Demo Ejecutiva', 'Anual')" class="hidden sm:inline-flex px-4 py-2 rounded-xl text-xs font-semibold text-bronze-200 border border-bronze-400/30 hover:bg-bronze-400/10 transition-all">
+                        Agendar Demo
+                    </button>
+                    <a href="#planes" class="btn-bronze-premium px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-obsidian-950">
+                        Ver Planes
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         SECCIÓN 1: HERO INTERACTIVO 3D (THREE.JS + PARALLAX)
+    ====================================================================== -->
+    <section class="relative min-h-screen flex items-center pt-28 pb-20 overflow-hidden" id="hero-section">
+        <!-- Escena 3D interactiva en Three.js -->
+        <canvas id="hero-3d-canvas"></canvas>
+
+        <!-- Resplandores ambientales de profundidad -->
+        <div class="absolute top-1/4 left-1/4 w-[480px] h-[480px] bg-bronze-500/10 rounded-full blur-[140px] pointer-events-none"></div>
+        <div class="absolute bottom-10 right-10 w-[400px] h-[400px] bg-bronze-700/15 rounded-full blur-[130px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Columna Izquierda: Propuesta de Valor -->
+                <div class="lg:col-span-7 space-y-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-bronze-400/35 bg-obsidian-850/80 backdrop-blur-md shadow-lg">
+                        <span class="w-2 h-2 rounded-full bg-bronze-400 animate-ping"></span>
+                        <span class="text-xs font-mono uppercase tracking-[0.2em] text-bronze-200">Nueva Generación CRM &bull; Edición 2026</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] leading-[1.08] tracking-tight text-white">
+                        El CRM de élite que convierte tu gestión en <span class="text-bronze-metallic">resultados predecibles.</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+                        Diseñado para empresas que exigen precisión quirúrgica. Centraliza tus embudos, automatiza el seguimiento comercial y escala tus ventas con una interfaz tan rápida como elegante.
+                    </p>
+
+                    <!-- Botones CTA principales -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#planes" class="w-full sm:w-auto btn-bronze-premium px-8 py-4 rounded-2xl font-display font-bold text-base text-obsidian-950 flex items-center justify-center gap-2.5 group">
+                            <span>Comenzar Ahora</span>
+                            <i data-lucide="arrow-up-right" class="w-5 h-5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                        </a>
+                        <button onclick="openLeadModal('Demo Privada 1-a-1', 'Anual')" class="w-full sm:w-auto px-7 py-4 rounded-2xl font-display font-semibold text-base text-white bg-obsidian-850/90 hover:bg-obsidian-800 border border-bronze-400/30 hover:border-bronze-400/60 transition-all flex items-center justify-center gap-2.5">
+                            <i data-lucide="play-circle" class="w-5 h-5 text-bronze-400"></i>
+                            <span>Solicitar Demo Privada</span>
+                        </button>
+                    </div>
+
+                    <!-- Indicadores de rendimiento -->
+                    <div class="grid grid-cols-3 gap-4 sm:gap-8 pt-6 border-t border-white/10 max-w-xl mx-auto lg:mx-0">
+                        <div>
+                            <div class="font-display font-extrabold text-2xl sm:text-3xl text-bronze-300">+42%</div>
+                            <div class="text-xs text-zinc-400 mt-1">Tasa de cierre comercial</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-2xl sm:text-3xl text-white">100%</div>
+                            <div class="text-xs text-zinc-400 mt-1">Trazabilidad de embudos</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-2xl sm:text-3xl text-bronze-300">2 Meses</div>
+                            <div class="text-xs text-zinc-400 mt-1">Gratis en planes anuales</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Tarjeta 3D Flotante Interactiva con Parallax -->
+                <div class="lg:col-span-5 perspective-container flex justify-center">
+                    <div id="hero-3d-card" class="tilt-element w-full max-w-md rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-obsidian-800/90 via-obsidian-900/95 to-obsidian-950 border border-bronze-400/35 shadow-[0_30px_90px_rgba(0,0,0,0.85)] relative">
+                        <!-- Brillo metálico superior -->
+                        <div class="absolute -top-px left-10 right-10 h-[2px] bg-gradient-to-r from-transparent via-bronze-300 to-transparent"></div>
+                        
+                        <!-- Header del Mini Dashboard -->
+                        <div class="flex items-center justify-between pb-5 border-b border-white/10">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-bronze-400 to-bronze-700 flex items-center justify-center text-obsidian-950 font-display font-extrabold shadow-lg">
+                                    S
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-white">Pipeline Ejecutivo</div>
+                                    <div class="text-xs text-bronze-300 flex items-center gap-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                        Automatización Activa
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-bronze-400/15 text-bronze-300 border border-bronze-400/30">
+                                Q4 &bull; +184%
+                            </span>
+                        </div>
+
+                        <!-- Métrica principal proyectada -->
+                        <div class="my-6 p-4 rounded-2xl bg-obsidian-950/80 border border-white/5">
+                            <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+                                <span>Ingresos Proyectados en Embudo</span>
+                                <span class="text-emerald-400 font-semibold">+S/ 48,500 hoy</span>
+                            </div>
+                            <div class="font-display font-extrabold text-3xl text-white tracking-tight">
+                                S/ 342,800<span class="text-sm font-normal text-zinc-500">.00</span>
+                            </div>
+                            <!-- Barra de progreso en bronce -->
+                            <div class="w-full h-2 bg-obsidian-800 rounded-full mt-3 overflow-hidden">
+                                <div class="h-full w-[78%] rounded-full bg-gradient-to-r from-bronze-600 via-bronze-400 to-bronze-200"></div>
+                            </div>
+                        </div>
+
+                        <!-- Lista de oportunidades en tiempo real -->
+                        <div class="space-y-3">
+                            <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Actividad Automatizada Reciente</div>
+                            
+                            <div class="p-3.5 rounded-xl bg-obsidian-850/90 border border-bronze-400/20 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-bronze-400/15 text-bronze-300 flex items-center justify-center">
+                                        <i data-lucide="zap" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-semibold text-white">Corporación Andina S.A.C.</div>
+                                        <div class="text-[11px] text-zinc-400">Propuesta enviada automáticamente</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-mono font-bold text-bronze-300">S/ 24,000</span>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-obsidian-850/90 border border-white/5 flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-semibold text-white">Grupo Inmobiliario Aura</div>
+                                        <div class="text-[11px] text-zinc-400">Cierre ganado &bull; Plan Enterprise</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-mono font-bold text-emerald-400">S/ 60,000</span>
+                            </div>
+                        </div>
+
+                        <!-- Etiqueta flotante 3D inferior -->
+                        <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+                            <span>Arrastra el cursor para rotar la vista 3D</span>
+                            <span class="text-bronze-400 font-semibold flex items-center gap-1">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i> Solvente Core
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 2: BENTO GRID DE ARQUITECTURA COMERCIAL
+    ====================================================================== -->
+    <section id="arquitectura" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal-up">
+                <span class="text-xs font-mono uppercase tracking-[0.25em] text-bronze-400">Ingeniería de Ventas</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white mt-3">
+                    Control absoluto sobre cada <span class="text-bronze-metallic">oportunidad de negocio.</span>
+                </h2>
+                <p class="text-zinc-400 mt-4 text-base sm:text-lg">
+                    Elimina las hojas de cálculo dispersas y los seguimientos olvidados. SOLVENTE unifica embudos, equipos y automatizaciones en una arquitectura de alto rendimiento.
+                </p>
+            </div>
+
+            <!-- Bento Grid con Efecto Spotlight -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- Card 1: Embudos Visuales (7 cols) -->
+                <div class="md:col-span-7 spotlight-card rounded-3xl p-8 reveal-up">
+                    <div class="relative z-10 flex flex-col h-full justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-bronze-400/25 to-bronze-700/15 border border-bronze-400/30 flex items-center justify-center text-bronze-300 mb-6">
+                                <i data-lucide="layers" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-white">Embudos Multi-Etapa de Alta Velocidad</h3>
+                            <p class="text-zinc-400 mt-2.5 text-sm sm:text-base leading-relaxed">
+                                Visualiza el estado exacto de cada negociación. Desde 2 embudos en el Plan Inicial hasta 100 embudos paralelos en Enterprise, cada etapa responde al instante.
+                            </p>
+                        </div>
+                        <div class="mt-8 grid grid-cols-3 gap-3">
+                            <div class="p-3.5 rounded-2xl bg-obsidian-950/80 border border-bronze-400/20">
+                                <div class="text-[11px] text-zinc-400">Calificación</div>
+                                <div class="font-display font-bold text-lg text-white mt-1">128 Leads</div>
+                                <div class="h-1.5 w-full bg-obsidian-800 rounded-full mt-2"><div class="h-full w-4/5 bg-bronze-400 rounded-full"></div></div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-obsidian-950/80 border border-bronze-400/20">
+                                <div class="text-[11px] text-zinc-400">Negociación</div>
+                                <div class="font-display font-bold text-lg text-bronze-300 mt-1">64 Leads</div>
+                                <div class="h-1.5 w-full bg-obsidian-800 rounded-full mt-2"><div class="h-full w-3/5 bg-bronze-300 rounded-full"></div></div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-obsidian-950/80 border border-emerald-500/25">
+                                <div class="text-[11px] text-zinc-400">Cierre Ganado</div>
+                                <div class="font-display font-bold text-lg text-emerald-400 mt-1">41 Cierres</div>
+                                <div class="h-1.5 w-full bg-obsidian-800 rounded-full mt-2"><div class="h-full w-full bg-emerald-400 rounded-full"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Automatización Inteligente (5 cols) -->
+                <div class="md:col-span-5 spotlight-card rounded-3xl p-8 reveal-up">
+                    <div class="relative z-10 flex flex-col h-full justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-bronze-400/25 to-bronze-700/15 border border-bronze-400/30 flex items-center justify-center text-bronze-300 mb-6">
+                                <i data-lucide="cpu" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-white">Automatización 24/7</h3>
+                            <p class="text-zinc-400 mt-2.5 text-sm sm:text-base leading-relaxed">
+                                Asigna leads automáticamente a tus asesores, dispara recordatorios de seguimiento y actualiza estados sin intervención manual.
+                            </p>
+                        </div>
+                        <div class="mt-8 p-4 rounded-2xl bg-obsidian-950/90 border border-bronze-400/25 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-bronze-300 font-semibold">Disparador: Nuevo Lead Web</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px]">0.4s</span>
+                            </div>
+                            <div class="text-xs text-zinc-400 flex items-center gap-2">
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-bronze-400"></i>
+                                <span>Asignado a Ejecutivo Senior + Alerta WhatsApp</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Reportes Ejecutivos (5 cols) -->
+                <div class="md:col-span-5 spotlight-card rounded-3xl p-8 reveal-up">
+                    <div class="relative z-10">
+                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-bronze-400/25 to-bronze-700/15 border border-bronze-400/30 flex items-center justify-center text-bronze-300 mb-6">
+                            <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl text-white">Analítica & Reportes en Vivo</h3>
+                        <p class="text-zinc-400 mt-2.5 text-sm sm:text-base leading-relaxed">
+                            Mide el rendimiento individual de cada usuario, tasas de conversión por embudo y proyección real de facturación mensual y anual.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 4: Escalabilidad Multi-Proyecto (7 cols) -->
+                <div class="md:col-span-7 spotlight-card rounded-3xl p-8 reveal-up">
+                    <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                        <div class="max-w-md">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-bronze-400/25 to-bronze-700/15 border border-bronze-400/30 flex items-center justify-center text-bronze-300 mb-6">
+                                <i data-lucide="building-2" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-2xl text-white">Escalabilidad Corporativa</h3>
+                            <p class="text-zinc-400 mt-2.5 text-sm sm:text-base leading-relaxed">
+                                Crece desde 3 hasta 100 usuarios sin migrar de plataforma. Estructura multi-proyecto con roles, permisos granulares y auditoría completa.
+                            </p>
+                        </div>
+                        <div class="w-full sm:w-auto flex flex-col gap-2.5 shrink-0">
+                            <div class="px-4 py-3 rounded-2xl bg-obsidian-950/90 border border-bronze-400/25 text-right">
+                                <div class="text-[11px] text-zinc-400">Capacidad Máxima</div>
+                                <div class="font-display font-extrabold text-xl text-bronze-300">100 Usuarios</div>
+                            </div>
+                            <div class="px-4 py-3 rounded-2xl bg-obsidian-950/90 border border-bronze-400/25 text-right">
+                                <div class="text-[11px] text-zinc-400">Arquitectura</div>
+                                <div class="font-display font-extrabold text-xl text-white">100 Embudos</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 3: SIMULADOR INTERACTIVO DE EMBUDO SOLVENTE
+    ====================================================================== -->
+    <section id="simulador" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-3xl p-6 sm:p-10 bg-gradient-to-b from-obsidian-850/90 to-obsidian-950 border border-bronze-400/25 shadow-2xl reveal-up">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-white/10">
+                    <div>
+                        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-bronze-400 mb-2">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>Experiencia Interactiva en Vivo</span>
+                        </div>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Prueba el flujo de cierre de SOLVENTE</h2>
+                        <p class="text-sm text-zinc-400 mt-1">Haz clic en <strong class="text-bronze-300">"Avanzar Etapa"</strong> en cualquiera de los prospectos para ver cómo se actualiza tu proyección en tiempo real.</p>
+                    </div>
+                    <div class="flex items-center gap-4 bg-obsidian-950 px-5 py-3.5 rounded-2xl border border-bronze-400/30">
+                        <div>
+                            <div class="text-[11px] text-zinc-400 uppercase tracking-wider">Total Cerrado en Simulador</div>
+                            <div id="simulator-total" class="font-display font-extrabold text-2xl text-bronze-300">S/ 18,500</div>
+                        </div>
+                        <button onclick="resetSimulator()" class="p-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-zinc-300 transition-colors" title="Reiniciar simulación">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Columnas del Embudo Interactivo -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8" id="kanban-board">
+                    <!-- Columna 1 -->
+                    <div class="rounded-2xl bg-obsidian-950/75 border border-white/10 p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-bronze-400"></span> 1. Contacto Calificado
+                            </span>
+                            <span id="count-col-0" class="text-xs font-mono px-2 py-0.5 rounded bg-white/5 text-zinc-400">2</span>
+                        </div>
+                        <div id="col-0" class="space-y-3 min-h-[160px]"></div>
+                    </div>
+
+                    <!-- Columna 2 -->
+                    <div class="rounded-2xl bg-obsidian-950/75 border border-white/10 p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-bronze-300 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-400"></span> 2. Propuesta Enviada
+                            </span>
+                            <span id="count-col-1" class="text-xs font-mono px-2 py-0.5 rounded bg-white/5 text-zinc-400">1</span>
+                        </div>
+                        <div id="col-1" class="space-y-3 min-h-[160px]"></div>
+                    </div>
+
+                    <!-- Columna 3 -->
+                    <div class="rounded-2xl bg-obsidian-950/75 border border-emerald-500/25 p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 3. Cierre Ganado
+                            </span>
+                            <span id="count-col-2" class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">1</span>
+                        </div>
+                        <div id="col-2" class="space-y-3 min-h-[160px]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 4: PLANES Y PRECIOS (MENSUAL / ANUAL CON 2 MESES GRATIS)
+    ====================================================================== -->
+    <section id="planes" class="py-24 relative">
+        <!-- Luz ambiental bronce detrás de los planes -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[750px] h-[420px] bg-bronze-500/10 rounded-full blur-[160px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <!-- Encabezado y Selector de Facturación -->
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal-up">
+                <span class="text-xs font-mono uppercase tracking-[0.25em] text-bronze-400">Inversión Transparente</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white mt-3">
+                    Planes diseñados para escalar con <span class="text-bronze-metallic">solvencia.</span>
+                </h2>
+                <p class="text-zinc-400 mt-4 text-base sm:text-lg">
+                    Elige la capacidad exacta de usuarios y embudos que tu operación necesita hoy. Cambia de plan en cualquier momento sin fricciones.
+                </p>
+
+                <!-- Switch Mensual vs Anual -->
+                <div class="mt-9 inline-flex items-center p-1.5 rounded-2xl bg-obsidian-900 border border-bronze-400/30 shadow-xl">
+                    <button id="btn-monthly" onclick="setBillingCycle('monthly')" class="px-6 py-2.5 rounded-xl text-sm font-bold transition-all text-zinc-400 hover:text-white">
+                        Facturación Mensual
+                    </button>
+                    <button id="btn-annual" onclick="setBillingCycle('annual')" class="px-6 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-bronze-400 to-bronze-600 text-obsidian-950 shadow-lg flex items-center gap-2">
+                        <span>Plan Anual</span>
+                        <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase rounded-full bg-obsidian-950 text-bronze-300">2 Meses Gratis</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de los 4 Planes -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
+                
+                <!-- 1. PLAN INICIAL -->
+                <div class="spotlight-card rounded-3xl p-7 flex flex-col justify-between reveal-up">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-mono font-bold uppercase tracking-widest text-bronze-300">Plan Inicial</span>
+                            <span class="annual-badge px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider badge-shimmer text-bronze-200 border border-bronze-400/40">
+                                2 MESES GRATIS
+                            </span>
+                        </div>
+                        <p class="text-sm text-zinc-400 min-h-[40px]">Ideal para equipos pequeños que buscan ordenar su proceso comercial.</p>
+
+                        <!-- Precio dinámico -->
+                        <div class="my-6 pb-6 border-b border-white/10">
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-sm font-semibold text-bronze-400">S/</span>
+                                <span class="price-value font-display font-extrabold text-4xl text-white tracking-tight" data-monthly="120" data-annual="1200">1,200</span>
+                                <span class="price-period text-sm text-zinc-400">/ año</span>
+                            </div>
+                            <div class="price-subtext text-xs text-bronze-300/90 mt-1.5 font-medium">
+                                Equivale a S/ 100/mes &bull; Antes S/ 1,440/año
+                            </div>
+                        </div>
+
+                        <!-- Capacidad destacada (Usuarios y Embudos) -->
+                        <div class="grid grid-cols-2 gap-2.5 mb-6">
+                            <div class="p-3 rounded-xl bg-obsidian-950/90 border border-bronze-400/20 flex items-center gap-2.5">
+                                <i data-lucide="users" class="w-4 h-4 text-bronze-400 shrink-0"></i>
+                                <div>
+                                    <div class="text-sm font-bold text-white">3 usr</div>
+                                    <div class="text-[10px] text-zinc-400">Usuarios</div>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-obsidian-950/90 border border-bronze-400/20 flex items-center gap-2.5">
+                                <i data-lucide="git-merge" class="w-4 h-4 text-bronze-400 shrink-0"></i>
+                                <div>
+                                    <div class="text-sm font-bold text-white">2 emb</div>
+                                    <div class="text-[10px] text-zinc-400">Embudos</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lista de beneficios -->
+                        <ul class="space-y-3 text-sm text-zinc-300">
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Gestión centralizada de leads y contactos</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>2 embudos visuales personalizables</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Agenda de citas, tareas y recordatorios</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Soporte técnico estándar</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openLeadModal('Plan Inicial', currentBilling)" class="relative z-10 mt-8 w-full py-3.5 px-5 rounded-xl font-display font-bold text-sm text-white bg-obsidian-800 hover:bg-bronze-400 hover:text-obsidian-950 border border-bronze-400/35 transition-all">
+                        Elegir Plan Inicial
+                    </button>
+                </div>
+
+                <!-- 2. PLAN PRO (DESTACADO) -->
+                <div class="spotlight-card pro-card-glow rounded-3xl p-7 flex flex-col justify-between relative reveal-up">
+                    <!-- Cinta superior Más Elegido -->
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-bronze-300 via-bronze-400 to-bronze-500 text-obsidian-950 font-display font-extrabold text-[11px] uppercase tracking-widest shadow-lg whitespace-nowrap">
+                        Más Elegido &bull; Alto Impacto
+                    </div>
+
+                    <div class="relative z-10 pt-2">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-mono font-bold uppercase tracking-widest text-bronze-200">Plan Pro</span>
+                            <span class="annual-badge px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-bronze-400/25 text-bronze-200 border border-bronze-300/50">
+                                2 MESES GRATIS
+                            </span>
+                        </div>
+                        <p class="text-sm text-zinc-300 min-h-[40px]">Automatización completa y reportes avanzados para escalar tus cierres.</p>
+
+                        <!-- Precio dinámico -->
+                        <div class="my-6 pb-6 border-b border-bronze-400/25">
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-sm font-semibold text-bronze-300">S/</span>
+                                <span class="price-value font-display font-extrabold text-4xl text-white tracking-tight" data-monthly="220" data-annual="2200">2,200</span>
+                                <span class="price-period text-sm text-zinc-300">/ año</span>
+                            </div>
+                            <div class="price-subtext text-xs text-bronze-300 mt-1.5 font-medium">
+                                Equivale a S/ 183.3/mes &bull; Ahorras S/ 440
+                            </div>
+                        </div>
+
+                        <!-- Capacidad destacada -->
+                        <div class="grid grid-cols-2 gap-2.5 mb-6">
+                            <div class="p-3 rounded-xl bg-obsidian-950/95 border border-bronze-400/40 flex items-center gap-2.5">
+                                <i data-lucide="users" class="w-4 h-4 text-bronze-300 shrink-0"></i>
+                                <div>
+                                    <div class="text-sm font-bold text-white">10 usr</div>
+                                    <div class="text-[10px] text-bronze-300/80">Usuarios</div>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-obsidian-950/95 border border-bronze-400/40 flex items-center gap-2.5">
+                                <i data-lucide="git-merge" class="w-4 h-4 text-bronze-300 shrink-0"></i>
+                                <div>
+                                    <div class="text-sm font-bold text-white">5 emb</div>
+                                    <div class="text-[10px] text-bronze-300/80">Embudos</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lista de beneficios -->
+                        <ul class="space-y-3 text-sm text-zinc-200">
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-bronze-300 shrink-0 mt-0.5"></i>
+                                <span>Todo lo incluido en el Plan Inicial</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-bronze-300 shrink-0 mt-0.5"></i>
+                                <span>Automatización completa de flujos y alertas</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-bronze-300 shrink-0 mt-0.5"></i>
+                                <span>Reportes avanzados y analítica en tiempo real</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-bronze-300 shrink-0 mt-0.5"></i>
+                                <span>Integración WhatsApp API & Webhooks</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openLeadModal('Plan Pro', currentBilling)" class="relative z-10 mt-8 w-full btn-bronze-premium py-3.5 px-5 rounded-xl font-display font-extrabold text-sm text-obsidian-950">
+                        Comenzar con Plan Pro
+                    </button>
+                </div>
+
+                <!-- 3. PLAN BUSINESS -->
+                <div class="spotlight-card rounded-3xl p-7 flex flex-col justify-between reveal-up">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-mono font-bold uppercase tracking-widest text-bronze-300">Plan Business</span>
+                            <span class="annual-badge px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/5 text-bronze-300 border border-bronze-400/25">
+                                2 MESES GRATIS
+                            </span>
+                        </div>
+                        <p class="text-sm text-zinc-400 min-h-[40px]">Multi-proyecto sin límites operativos para operaciones comerciales consolidadas.</p>
+
+                        <!-- Precio dinámico -->
+                        <div class="my-6 pb-6 border-b border-white/10">
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-sm font-semibold text-bronze-400">S/</span>
+                                <span class="price-value font-display font-extrabold text-4xl text-white tracking-tight" data-monthly="350" data-annual="3500">3,500</span>
+                                <span class="price-period text-sm text-zinc-400">/ año</span>
+                            </div>
+                            <div class="price-subtext text-xs text-bronze-300/90 mt-1.5 font-medium">
+                                Equivale a S/ 291.6/mes &bull; Ahorras S/ 700
+                            </div>
+                        </div>
+
+                        <!-- Capacidad destacada -->
+                        <div class="grid grid-cols-2 gap-2.5 mb-6">
+                            <div class="p-3 rounded-xl bg-obsidian-950/90 border border-bronze-400/20 flex items-center gap-2.5">
+                                <i data-lucide="users" class="w-4 h-4 text-bronze-400 shrink-0"></i>
+                                <div>
+                                    <div class="text-sm font-bold text-white">25 usr</div>
+                                    <div class="text-[10px] text-zinc-400">Usuarios</div>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-obsidian-950/90 border border-bronze-400/20 flex items-center gap-2.5">
+                                <i data-lucide="git-merge" class="w-4 h-4 text-bronze-400 shrink-0"></i>
+                                <div>
+                                    <div class="text-sm font-bold text-white">12 emb</div>
+                                    <div class="text-[10px] text-zinc-400">Embudos</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lista de beneficios -->
+                        <ul class="space-y-3 text-sm text-zinc-300">
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Todo lo incluido en el Plan Pro</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Gestión multi-proyecto sin límites operativos</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Roles granulares, permisos y auditoría</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Onboarding personalizado para tu equipo</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openLeadModal('Plan Business', currentBilling)" class="relative z-10 mt-8 w-full py-3.5 px-5 rounded-xl font-display font-bold text-sm text-white bg-obsidian-800 hover:bg-bronze-400 hover:text-obsidian-950 border border-bronze-400/35 transition-all">
+                        Elegir Plan Business
+                    </button>
+                </div>
+
+                <!-- 4. PLAN ENTERPRISE -->
+                <div class="spotlight-card rounded-3xl p-7 flex flex-col justify-between reveal-up">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-mono font-bold uppercase tracking-widest text-bronze-300">Plan Enterprise</span>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-bronze-400/15 text-bronze-300 border border-bronze-400/30">
+                                Corporativo
+                            </span>
+                        </div>
+                        <p class="text-sm text-zinc-400 min-h-[40px]">Infraestructura dedicada de máxima escala para organizaciones de alto volumen.</p>
+
+                        <!-- Precio dinámico -->
+                        <div class="my-6 pb-6 border-b border-white/10">
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-sm font-semibold text-bronze-400">S/</span>
+                                <span class="price-value font-display font-extrabold text-4xl text-white tracking-tight" data-monthly="416" data-annual="5000">5,000</span>
+                                <span class="price-period text-sm text-zinc-400">/ año</span>
+                            </div>
+                            <div class="price-subtext text-xs text-bronze-300/90 mt-1.5 font-medium">
+                                Equivale a S/ 416/mes &bull; Facturación anual
+                            </div>
+                        </div>
+
+                        <!-- Capacidad destacada -->
+                        <div class="grid grid-cols-2 gap-2.5 mb-6">
+                            <div class="p-3 rounded-xl bg-obsidian-950/90 border border-bronze-400/25 flex items-center gap-2.5">
+                                <i data-lucide="users" class="w-4 h-4 text-bronze-400 shrink-0"></i>
+                                <div>
+                                    <div class="text-sm font-bold text-white">100 usr</div>
+                                    <div class="text-[10px] text-zinc-400">Usuarios</div>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-obsidian-950/90 border border-bronze-400/25 flex items-center gap-2.5">
+                                <i data-lucide="git-merge" class="w-4 h-4 text-bronze-400 shrink-0"></i>
+                                <div>
+                                    <div class="text-sm font-bold text-white">100 emb</div>
+                                    <div class="text-[10px] text-zinc-400">Embudos</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lista de beneficios -->
+                        <ul class="space-y-3 text-sm text-zinc-300">
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Todo lo incluido en el Plan Business</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Capacidad masiva: 100 usuarios y 100 embudos</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>API dedicada e integraciones ERP a medida</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i data-lucide="check" class="w-4 h-4 text-bronze-400 shrink-0 mt-0.5"></i>
+                                <span>Gerente de cuenta asignado & SLA 99.9%</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openLeadModal('Plan Enterprise', currentBilling)" class="relative z-10 mt-8 w-full py-3.5 px-5 rounded-xl font-display font-bold text-sm text-white bg-obsidian-800 hover:bg-bronze-400 hover:text-obsidian-950 border border-bronze-400/35 transition-all">
+                        Solicitar Enterprise
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 5: CTA FINAL DE ALTO IMPACTO
+    ====================================================================== -->
+    <section class="py-20 relative">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-[32px] p-8 sm:p-14 bg-gradient-to-br from-obsidian-800 via-obsidian-900 to-obsidian-950 border border-bronze-400/35 relative overflow-hidden text-center shadow-[0_30px_100px_rgba(0,0,0,0.9)] reveal-up">
+                <div class="absolute -top-24 -right-24 w-80 h-80 bg-bronze-400/15 rounded-full blur-[90px] pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-bronze-600/15 rounded-full blur-[90px] pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-2xl mx-auto space-y-6">
+                    <span class="inline-block px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-[0.2em] bg-bronze-400/15 text-bronze-300 border border-bronze-400/30">
+                        Implementación en menos de 24 horas
+                    </span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white leading-tight">
+                        Eleva el estándar de tu operación comercial con <span class="text-bronze-metallic">SOLVENTE.</span>
+                    </h2>
+                    <p class="text-zinc-400 text-base sm:text-lg">
+                        Agenda una sesión estratégica con nuestros especialistas o activa tu plan anual hoy mismo y obtén <strong class="text-bronze-200">2 meses completamente gratis</strong>.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-3">
+                        <button onclick="openLeadModal('Plan Pro (Recomendado)', 'Anual')" class="w-full sm:w-auto btn-bronze-premium px-8 py-4 rounded-2xl font-display font-extrabold text-base text-obsidian-950">
+                            Activar mi Cuenta SOLVENTE
+                        </button>
+                        <button onclick="openLeadModal('Asesoría Comercial', 'Anual')" class="w-full sm:w-auto px-8 py-4 rounded-2xl font-display font-semibold text-base text-white bg-obsidian-950/80 hover:bg-obsidian-800 border border-bronze-400/30 transition-all">
+                            Hablar con un Especialista
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         FOOTER MINIMALISTA DE LUJO
+    ====================================================================== -->
+    <footer class="border-t border-white/10 py-12 bg-obsidian-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <span class="font-display font-extrabold text-lg tracking-[0.2em] text-white">SOLVENTE</span>
+                <span class="text-zinc-600">|</span>
+                <span class="text-xs text-zinc-400">Plataforma CRM & Automatización Comercial</span>
+            </div>
+            <div class="flex items-center gap-6 text-xs text-zinc-400">
+                <a href="#arquitectura" class="hover:text-bronze-300 transition-colors">Arquitectura</a>
+                <a href="#simulador" class="hover:text-bronze-300 transition-colors">Simulador</a>
+                <a href="#planes" class="hover:text-bronze-300 transition-colors">Planes y Precios</a>
+            </div>
+            <div class="text-xs text-zinc-500">
+                &copy; 2026 SOLVENTE CRM. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL DE CONTRATACIÓN / SOLICITUD DE DEMO
+    ====================================================================== -->
+    <div id="lead-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="w-full max-w-lg rounded-3xl bg-obsidian-900 border border-bronze-400/40 p-6 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.95)] relative animate-fade-in">
+            <button onclick="closeLeadModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-zinc-400 hover:text-white transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div id="modal-form-container">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bronze-400/15 border border-bronze-400/30 text-bronze-300 text-xs font-mono mb-4">
+                    <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+                    <span id="modal-selected-badge">Plan Pro &bull; Anual</span>
+                </div>
+                <h3 class="font-display font-extrabold text-2xl text-white">Configura tu acceso a SOLVENTE</h3>
+                <p class="text-sm text-zinc-400 mt-1.5">Completa tus datos y un ejecutivo activará tu entorno CRM de inmediato.</p>
+
+                <form id="solvente-lead-form" onsubmit="handleLeadSubmit(event)" class="mt-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">Nombre Completo *</label>
+                        <input type="text" required placeholder="Ej. Carlos Mendoza" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 focus:border-bronze-400 focus:outline-none text-sm text-white placeholder-zinc-600">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">Empresa *</label>
+                            <input type="text" required placeholder="Nombre de tu empresa" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 focus:border-bronze-400 focus:outline-none text-sm text-white placeholder-zinc-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">WhatsApp *</label>
+                            <input type="tel" required placeholder="+51 999 999 999" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 focus:border-bronze-400 focus:outline-none text-sm text-white placeholder-zinc-600">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">Correo Corporativo *</label>
+                        <input type="email" required placeholder="carlos@tuempresa.com" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 focus:border-bronze-400 focus:outline-none text-sm text-white placeholder-zinc-600">
+                    </div>
+                    <button type="submit" class="w-full btn-bronze-premium py-3.5 rounded-xl font-display font-extrabold text-sm text-obsidian-950 mt-2">
+                        Confirmar Solicitud Ahora
+                    </button>
+                </form>
+            </div>
+
+            <!-- Estado de confirmación -->
+            <div id="modal-success-state" class="hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+                    <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+                </div>
+                <h4 class="font-display font-extrabold text-2xl text-white">¡Solicitud Registrada con Éxito!</h4>
+                <p class="text-sm text-zinc-400 max-w-sm mx-auto">
+                    Nuestro equipo de implementación de <strong class="text-bronze-300">SOLVENTE CRM</strong> se pondrá en contacto contigo vía WhatsApp y correo en menos de 15 minutos.
+                </p>
+                <button onclick="closeLeadModal()" class="px-6 py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-semibold text-white border border-bronze-400/30 transition-all">
+                    Volver a la página
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: THREE.JS 3D EMBLEM, SPOTLIGHT, SIMULADOR Y PRECIOS
+    ====================================================================== -->
+    <script>
+        // Inicializar iconos Lucide
+        lucide.createIcons();
+
+        // -----------------------------------------------------------------
+        // 1. MOTOR 3D CON THREE.JS (ISOTIPO GEOMÉTRICO SOLVENTE FLOTANTE)
+        // -----------------------------------------------------------------
+        function initHero3D() {
+            const canvas = document.getElementById('hero-3d-canvas');
+            if (!canvas || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 11;
+
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Iluminación de estudio de lujo (reflejos bronce y luz fría de contraste)
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0xECCBA5, 2.4);
+            keyLight.position.set(6, 8, 7);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0xC9935B, 1.8);
+            rimLight.position.set(-7, -5, 5);
+            scene.add(rimLight);
+
+            const pointLight = new THREE.PointLight(0xDFAC73, 2, 25);
+            pointLight.position.set(0, 2, 6);
+            scene.add(pointLight);
+
+            // Grupo escultórico central representando la arquitectura hexagonal S de SOLVENTE
+            const emblemGroup = new THREE.Group();
+
+            // Material Bronce Cepillado Metálico
+            const bronzeMaterial = new THREE.MeshStandardMaterial({
+                color: 0xC9935B,
+                metalness: 0.88,
+                roughness: 0.24,
+            });
+
+            // Material Obsidiana Metálico Oscuro
+            const obsidianMaterial = new THREE.MeshStandardMaterial({
+                color: 0x16171E,
+                metalness: 0.82,
+                roughness: 0.32,
+            });
+
+            // Geometrías hexagonales entrelazadas (inspiradas en el isotipo S)
+            const outerRingGeo = new THREE.TorusGeometry(2.75, 0.22, 16, 6);
+            const outerRing = new THREE.Mesh(outerRingGeo, bronzeMaterial);
+            outerRing.rotation.z = Math.PI / 6;
+            emblemGroup.add(outerRing);
+
+            const innerRingGeo = new THREE.TorusGeometry(1.95, 0.16, 16, 6);
+            const innerRing = new THREE.Mesh(innerRingGeo, obsidianMaterial);
+            innerRing.rotation.z = Math.PI / 6;
+            innerRing.position.z = 0.35;
+            emblemGroup.add(innerRing);
+
+            // Barras diagonales metálicas formando el núcleo entrelazado
+            const barGeo = new THREE.BoxGeometry(2.3, 0.38, 0.38);
+            const topBar = new THREE.Mesh(barGeo, bronzeMaterial);
+            topBar.position.set(0, 0.42, 0.2);
+            topBar.rotation.z = -0.52;
+            emblemGroup.add(topBar);
+
+            const bottomBar = new THREE.Mesh(barGeo, obsidianMaterial);
+            bottomBar.position.set(0, -0.42, -0.15);
+            bottomBar.rotation.z = -0.52;
+            emblemGroup.add(bottomBar);
+
+            // Posicionar la escultura ligeramente a la derecha en pantallas grandes
+            emblemGroup.position.set(window.innerWidth > 1024 ? 2.6 : 0, 0.2, -1.5);
+            scene.add(emblemGroup);
+
+            // Partículas doradas/bronce flotando en el espacio
+            const particlesCount = 160;
+            const posArray = new Float32Array(particlesCount * 3);
+            for (let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 22;
+            }
+            const particlesGeo = new THREE.BufferGeometry();
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMat = new THREE.PointsMaterial({
+                size: 0.055,
+                color: 0xDFAC73,
+                transparent: true,
+                opacity: 0.65
+            });
+            const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particlesMesh);
+
+            // Interacción suave con el cursor
+            let targetX = 0;
+            let targetY = 0;
+            window.addEventListener('mousemove', (e) => {
+                targetX = (e.clientX / window.innerWidth - 0.5) * 0.8;
+                targetY = (e.clientY / window.innerHeight - 0.5) * 0.8;
+            });
+
+            // Ajuste responsivo
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                emblemGroup.position.x = window.innerWidth > 1024 ? 2.6 : 0;
+            });
+
+            // Bucle de animación
+            const clock = new THREE.Clock();
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsed = clock.getElapsedTime();
+
+                emblemGroup.rotation.y += 0.004;
+                emblemGroup.rotation.x = Math.sin(elapsed * 0.6) * 0.18 + targetY * 0.5;
+                emblemGroup.rotation.y += (targetX * 0.5 - emblemGroup.rotation.y) * 0.03;
+                emblemGroup.position.y = 0.2 + Math.sin(elapsed * 1.1) * 0.22;
+
+                particlesMesh.rotation.y = elapsed * 0.03;
+                particlesMesh.rotation.x = elapsed * 0.015;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        window.addEventListener('load', initHero3D);
+
+        // -----------------------------------------------------------------
+        // 2. EFECTO 3D TILT EN LA TARJETA DEL HERO
+        // -----------------------------------------------------------------
+        const heroCard = document.getElementById('hero-3d-card');
+        if (heroCard) {
+            heroCard.addEventListener('mousemove', (e) => {
+                const rect = heroCard.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -8;
+                const rotateY = ((x - centerX) / centerX) * 8;
+                heroCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            heroCard.addEventListener('mouseleave', () => {
+                heroCard.style.transform = `rotateX(0deg) rotateY(0deg)`;
+            });
+        }
+
+        // -----------------------------------------------------------------
+        // 3. EFECTO SPOTLIGHT EN TODAS LAS TARJETAS
+        // -----------------------------------------------------------------
+        document.querySelectorAll('.spotlight-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // -----------------------------------------------------------------
+        // 4. SELECTOR DE FACTURACIÓN MENSUAL / ANUAL (2 MESES GRATIS)
+        // -----------------------------------------------------------------
+        let currentBilling = 'annual';
+
+        function setBillingCycle(cycle) {
+            currentBilling = cycle;
+            const btnMonthly = document.getElementById('btn-monthly');
+            const btnAnnual = document.getElementById('btn-annual');
+            const priceValues = document.querySelectorAll('.price-value');
+            const pricePeriods = document.querySelectorAll('.price-period');
+            const priceSubtexts = document.querySelectorAll('.price-subtext');
+            const annualBadges = document.querySelectorAll('.annual-badge');
+
+            if (cycle === 'annual') {
+                btnAnnual.className = 'px-6 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-bronze-400 to-bronze-600 text-obsidian-950 shadow-lg flex items-center gap-2';
+                btnMonthly.className = 'px-6 py-2.5 rounded-xl text-sm font-bold transition-all text-zinc-400 hover:text-white';
+                annualBadges.forEach(b => b.style.opacity = '1');
+            } else {
+                btnMonthly.className = 'px-6 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-bronze-400 to-bronze-600 text-obsidian-950 shadow-lg';
+                btnAnnual.className = 'px-6 py-2.5 rounded-xl text-sm font-bold transition-all text-zinc-400 hover:text-white flex items-center gap-2';
+                annualBadges.forEach(b => b.style.opacity = '0.35');
+            }
+
+            const annualNotes = [
+                'Equivale a S/ 100/mes • Antes S/ 1,440/año',
+                'Equivale a S/ 183.3/mes • Ahorras S/ 440',
+                'Equivale a S/ 291.6/mes • Ahorras S/ 700',
+                'Equivale a S/ 416/mes • Facturación anual'
+            ];
+
+            const monthlyNotes = [
+                'Facturación mensual • Cambia a anual y ahorra S/ 240',
+                'Facturación mensual • Cambia a anual y ahorra S/ 440',
+                'Facturación mensual • Cambia a anual y ahorra S/ 700',
+                'Facturación mensual • O S/ 5,000 en pago anual'
+            ];
+
+            priceValues.forEach((el, idx) => {
+                const rawVal = cycle === 'annual' ? el.dataset.annual : el.dataset.monthly;
+                el.textContent = Number(rawVal).toLocaleString('es-PE');
+                pricePeriods[idx].textContent = cycle === 'annual' ? '/ año' : '/ mes';
+                priceSubtexts[idx].textContent = cycle === 'annual' ? annualNotes[idx] : monthlyNotes[idx];
+            });
+        }
+
+        // -----------------------------------------------------------------
+        // 5. SIMULADOR INTERACTIVO DE EMBUDO KANBAN
+        // -----------------------------------------------------------------
+        const initialLeads = [
+            { id: 1, company: 'Inversiones Pacífico', contact: 'Valeria Ríos', amount: 14500, stage: 0 },
+            { id: 2, company: 'TechNova Perú S.A.C.', contact: 'Diego Salazar', amount: 9800, stage: 0 },
+            { id: 3, company: 'Constructora Vértice', contact: 'Martín Gómez', amount: 26000, stage: 1 },
+            { id: 4, company: 'Clínica San Gabriel', contact: 'Dra. Elena Ruiz', amount: 18500, stage: 2 },
+        ];
+
+        let leadsState = JSON.parse(JSON.stringify(initialLeads));
+
+        function renderSimulator() {
+            for (let s = 0; s < 3; s++) {
+                const colEl = document.getElementById(`col-${s}`);
+                const countEl = document.getElementById(`count-col-${s}`);
+                const stageLeads = leadsState.filter(l => l.stage === s);
+                countEl.textContent = stageLeads.length;
+
+                colEl.innerHTML = stageLeads.map(lead => `
+                    <div class="p-3.5 rounded-xl bg-obsidian-900 border ${s === 2 ? 'border-emerald-500/35' : 'border-bronze-400/20'} hover:border-bronze-400/50 transition-all">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold text-white">${lead.company}</div>
+                                <div class="text-[11px] text-zinc-400 mt-0.5">${lead.contact}</div>
+                            </div>
+                            <span class="text-xs font-mono font-bold ${s === 2 ? 'text-emerald-400' : 'text-bronze-300'}">
+                                S/ ${lead.amount.toLocaleString('es-PE')}
+                            </span>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/5 flex items-center justify-between">
+                            <span class="text-[10px] text-zinc-500">${s === 2 ? 'Contrato firmado' : 'Listo para siguiente paso'}</span>
+                            ${s < 2 ? `
+                                <button onclick="advanceLead(${lead.id})" class="px-2.5 py-1 rounded-lg bg-bronze-400/15 hover:bg-bronze-400 text-bronze-300 hover:text-obsidian-950 text-[11px] font-bold transition-all flex items-center gap-1">
+                                    <span>Avanzar Etapa</span>
+                                    <span>&rarr;</span>
+                                </button>
+                            ` : `
+                                <span class="text-[11px] font-bold text-emerald-400">✓ Ganado</span>
+                            `}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const totalWon = leadsState
+                .filter(l => l.stage === 2)
+                .reduce((acc, item) => acc + item.amount, 0);
+
+            document.getElementById('simulator-total').textContent = `S/ ${totalWon.toLocaleString('es-PE')}`;
+        }
+
+        function advanceLead(id) {
+            const lead = leadsState.find(l => l.id === id);
+            if (lead && lead.stage < 2) {
+                lead.stage += 1;
+                renderSimulator();
+            }
+        }
+
+        function resetSimulator() {
+            leadsState = JSON.parse(JSON.stringify(initialLeads));
+            renderSimulator();
+        }
+
+        renderSimulator();
+
+        // -----------------------------------------------------------------
+        // 6. MODAL DE CAPTURA DE LEADS / ACTIVACIÓN DE PLAN
+        // -----------------------------------------------------------------
+        function openLeadModal(planName, billing) {
+            const modal = document.getElementById('lead-modal');
+            const badge = document.getElementById('modal-selected-badge');
+            const formContainer = document.getElementById('modal-form-container');
+            const successState = document.getElementById('modal-success-state');
+
+            const cycleLabel = billing === 'annual' ? 'Modalidad Anual (2 Meses Gratis)' : 'Modalidad Mensual';
+            badge.textContent = `${planName} • ${cycleLabel}`;
+
+            formContainer.classList.remove('hidden');
+            successState.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLeadModal() {
+            const modal = document.getElementById('lead-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleLeadSubmit(e) {
+            e.preventDefault();
+            document.getElementById('modal-form-container').classList.add('hidden');
+            document.getElementById('modal-success-state').classList.remove('hidden');
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.getElementById('lead-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'lead-modal') closeLeadModal();
+        });
+
+        // -----------------------------------------------------------------
+        // 7. ANIMACIONES DE APARICIÓN AL HACER SCROLL
+        // -----------------------------------------------------------------
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal-up').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>

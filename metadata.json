@@ -1,0 +1,6 @@
+{
+  "name": "SOLVENTE CRM",
+  "description": "Plataforma CRM de élite, inteligencia comercial y automatización para escalar ventas con resultados predecibles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
